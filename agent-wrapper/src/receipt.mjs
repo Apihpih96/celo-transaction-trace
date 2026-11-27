@@ -11,10 +11,16 @@ function decimal(value, field, precisionWarnings) {
     }
     return String(value);
   }
-  if (typeof value !== "string" && typeof value !== "bigint") return null;
+  if (typeof value !== "bigint" && typeof value !== "string") return null;
   const text = String(value);
-  if (!UINT.test(text)) return text;
-  try { return BigInt(text).toString(10); } catch { return text; }
+  if (!UINT.test(text)) {
+    precisionWarnings.push(`${field} is not a valid unsigned integer quantity; omitted rather than shown as exact.`);
+    return null;
+  }
+  try { return BigInt(text).toString(10); } catch {
+    precisionWarnings.push(`${field} is not a valid unsigned integer quantity; omitted rather than shown as exact.`);
+    return null;
+  }
 }
 
 /** Decode only the supplied receipt JSON; this function never fetches a transaction. */
