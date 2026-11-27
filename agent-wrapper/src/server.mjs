@@ -129,6 +129,10 @@ export function createAgentServer({ fetchImpl = fetch, x402DemoEnabled = process
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     try {
+      if (req.method === "GET" && url.pathname === "/") {
+        res.writeHead(302, { location: "/verified-receipt-demo", "cache-control": "no-store" });
+        return res.end();
+      }
       if (req.method === "GET" && url.pathname === "/healthz") {
         return json(res, 200, { ok: true, service: "Celo Transaction Trace agent wrapper", mode: "read-only" });
       }
