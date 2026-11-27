@@ -1,6 +1,6 @@
 {
   "name": "Celo Transaction Trace Agent Wrapper (prototype)",
-  "description": "A read-only prototype that analyzes Celo receipt JSON supplied by a caller and checks Concordium testnet registry status and supplied badge addresses. It does not fetch Celo receipts, sign or submit transactions, or make payments.",
+  "description": "A read-only prototype that fetches full Celo Mainnet receipts from fixed public RPCs, analyzes receipt JSON, and shows a badge-gated verified-receipt demo (check the live Concordium Testnet badge, then analyze). It checks Concordium testnet registry status and supplied badge addresses. It does not sign or submit transactions or make real payments.",
   "url": "https://celo-agent-wrapper.onrender.com/concordium-agent-card.json",
   "version": "1.0.0",
   "defaultInputModes": [
@@ -41,7 +41,7 @@
     "extensions": [
       {
         "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
-        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "description": "Verified by Concordium badge \u2014 on-chain agent identity in a CIS-8004 registry",
         "required": false,
         "params": {
           "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9UR4v2wZp4QAadLqUB",
@@ -67,7 +67,8 @@
           }
         }
       }
-    ]
+    ],
+    "x402Support": false
   },
   "registrations": [
     {

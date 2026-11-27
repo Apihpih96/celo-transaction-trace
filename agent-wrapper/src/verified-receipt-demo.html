@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>Badge-checked receipt demo · Celo Transaction Trace</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101820; --panel:#192733; --line:#314453; --ink:#f3f7fa; --muted:#b3c0ca; --accent:#8ce0c3; --bad:#ffb4a9; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(100% - 28px,720px); margin:0 auto; padding:24px 0 40px; }
+    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:.35rem 0 .5rem; font-size:clamp(1.8rem,8vw,2.7rem); line-height:1.08; }
+    h2 { font-size:1.15rem; margin:0 0 .6rem; }
+    p { margin:.55rem 0; }
+    .muted { color:var(--muted); }
+    .panel { margin-top:18px; padding:18px; background:var(--panel); border:1px solid var(--line); border-radius:18px; }
+    label { display:block; margin:16px 0 7px; font-weight:700; }
+    input, textarea { width:100%; border:1px solid #536775; border-radius:11px; background:#0c1319; color:var(--ink); padding:13px; font:inherit; }
+    input { min-height:50px; }
+    textarea { min-height:210px; resize:vertical; font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    button { min-height:52px; border:0; border-radius:13px; padding:12px 16px; font:inherit; font-weight:700; line-height:1.25; cursor:pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+    button.primary { width:100%; margin-top:12px; background:var(--accent); color:#0d221d; }
+    button.secondary { margin-top:10px; background:#293b48; color:var(--ink); border:1px solid #536775; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .notice { border-left:4px solid var(--accent); padding-left:12px; }
+    .warning { border-left:4px solid #f0b46a; padding-left:12px; }
+    .status { min-height:1.5em; margin:12px 0 0; font-weight:650; }
+    .status.error { color:var(--bad); }
+    .status.ok { color:var(--accent); }
+    .result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; }
+    .result-cell { min-width:0; padding:11px; background:#101820; border-radius:10px; }
+    .result-cell span { display:block; color:var(--muted); font-size:.82rem; }
+    .result-cell code, .transfer code { overflow-wrap:anywhere; }
+    .transfer { border-top:1px solid var(--line); padding:12px 0 4px; }
+    .transfer p { font-size:.85rem; margin:.25rem 0; overflow-wrap:anywhere; }
+    .small { font-size:.9rem; }
+    @media (max-width:420px) { main { width:min(100% - 20px,720px); padding-top:18px; } .panel { padding:15px; } .result-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Concordium Testnet · prototype</div>
+    <h1>Celo receipt trace</h1>
+    <p class="muted">A small phone-friendly demo of a public badge check before receipt parsing.</p>
+
+    <section class="panel" aria-labelledby="gateTitle">
+      <h2 id="gateTitle">What this checks</h2>
+      <p class="notice">When you run it, this page sends the token address and receipt JSON to this service. It checks the current Concordium Testnet badge and card hash first; only then does this route return a receipt analysis.</p>
+      <p class="warning small">Demo limitation: this is not production access control. A public badge check does not prove who is using it, and the older <code>/api/analyze-receipt</code> route remains ungated. No wallet connection, signing, payment, or transaction is involved.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="inputTitle">
+      <h2 id="inputTitle">Fetch, verify, trace</h2>
+      <p class="muted small">The live flow fetches a complete receipt from Celo Mainnet, checks the current Concordium Testnet badge, then analyzes the receipt. The separate bundled sample is only a selected-log excerpt.</p>
+      <label for="transactionHash">Celo Mainnet transaction hash</label>
+      <input id="transactionHash" value="0x3cf7830fb32b72878c49613de423639414e18ba92fa148bbbce6d83461cf9260" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="transactionHelp">
+      <p id="transactionHelp" class="muted small">Read-only lookup; no wallet, signing, or transaction submission.</p>
+      <label for="tokenAddress">Concordium Testnet badge token address</label>
+      <input id="tokenAddress" value="JyP9UR4v2wZp4QAadLqUB" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tokenHelp">
+      <p id="tokenHelp" class="muted small">This is a public testnet token ID, not a secret.</p>
+      <label for="receipt">Receipt JSON</label>
+      <textarea id="receipt" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="receiptHelp"></textarea>
+      <p id="receiptHelp" class="muted small">Paste a receipt object with a <code>logs</code> array, or reload the bundled example.</p>
+      <button id="runLive" class="primary" type="button">Fetch full receipt, check badge &amp; analyze</button>
+      <button id="analyze" class="secondary" type="button">Check badge, then analyze pasted receipt</button>
+      <button id="resetExample" class="secondary" type="button">Load bundled excerpt</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="x402Title">
+      <h2 id="x402Title">x402 receipt-gate simulation</h2>
+      <p class="warning small">This separate demo is disabled by default. When explicitly enabled, it runs a local synthetic x402 402 challenge and a structural test fixture only. No wallet, real signature, external facilitator, settlement, or payment is used.</p>
+      <p id="x402Availability" class="muted small" role="status" aria-live="polite">Checking whether the local simulation is enabled…</p>
+      <button id="runX402Demo" class="secondary" type="button" disabled>Run local x402 simulation</button>
+      <pre id="x402Result" class="small" aria-live="polite" hidden></pre>
+    </section>
+
+    <section id="results" class="panel" aria-labelledby="resultsTitle" hidden>
+      <h2 id="resultsTitle">Result</h2>
+      <div id="gateResult"></div>
+      <div id="analysisResult"></div>
+    </section>
+  </main>
+  <script src="/verified-receipt-demo.js" defer></script>
+</body>
+</html>

@@ -3,8 +3,15 @@ const ADDRESS_TOPIC = /^0x0{24}[0-9a-f]{40}$/i;
 const UINT = /^(?:0x[0-9a-f]+|[0-9]+)$/i;
 const HASH = /^0x[0-9a-f]{64}$/i;
 
-function decimal(value) {
-  if (typeof value !== "string" && typeof value !== "number" && typeof value !== "bigint") return null;
+function decimal(value, field, precisionWarnings) {
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value) || value < 0) {
+      precisionWarnings.push(`${field} is not a safe nonnegative integer; omitted rather than shown as exact.`);
+      return null;
+    }
+    return String(value);
+  }
+  if (typeof value !== "string" && typeof value !== "bigint") return null;
   const text = String(value);
   if (!UINT.test(text)) return text;
   try { return BigInt(text).toString(10); } catch { return text; }
@@ -35,6 +42,7 @@ export function analyzeReceipt(receipt) {
     });
   }
 
+  const precisionWarnings = [];
   const rawStatus = receipt.status;
   const status = rawStatus == null ? "not_included" :
     ["0x1", "1"].includes(String(rawStatus).toLowerCase()) ? "success" :
@@ -44,8 +52,9 @@ export function analyzeReceipt(receipt) {
     transactionHash: typeof receipt.transactionHash === "string" && HASH.test(receipt.transactionHash) ? receipt.transactionHash : null,
     status,
     rawStatus: rawStatus == null ? null : String(rawStatus),
-    blockNumber: decimal(receipt.blockNumber),
-    gasUsed: decimal(receipt.gasUsed),
+    blockNumber: decimal(receipt.blockNumber, "blockNumber", precisionWarnings),
+    gasUsed: decimal(receipt.gasUsed, "gasUsed", precisionWarnings),
+    precisionWarnings,
     logCount: receipt.logs.length,
     erc20Transfers: transfers,
     malformedTransferLogs,

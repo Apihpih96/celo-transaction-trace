@@ -1,2 +1,3 @@
 node_modules/
 public/register-client.bundle.js
+public/set-agent-uri-client.bundle.js

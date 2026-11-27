@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Celo Transaction Trace · Concordium testnet registration</title>
+  <style>
+    :root{color-scheme:light;--ink:#172235;--muted:#53647c;--blue:#245be8;--blue2:#eaf0ff;--line:#d8e0ed;--bg:#f5f8fc;--green:#13734a;--red:#a42b2b;--amber:#76510a}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100% - 28px,680px);margin:22px auto 56px}.brand{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+    h1{font-size:clamp(25px,7vw,36px);line-height:1.15;margin:8px 0 8px}p{margin:8px 0}.lede{color:var(--muted);margin-bottom:18px}
+    .card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #1e35550a}
+    h2{font-size:18px;margin:0 0 10px}.row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #eef1f6}.row:last-child{border:0}.label{color:var(--muted)}.value{text-align:right;overflow-wrap:anywhere;font-weight:600}
+    .hash{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:#293851;padding:10px;background:#f6f8fb;border-radius:10px;margin-top:6px}
+    .notice{border-left:4px solid #d69a24;background:#fff8e8;padding:12px 14px;border-radius:9px;color:#563f12;font-size:14px}
+    .status{min-height:24px;color:var(--muted);font-size:14px;margin:10px 0}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+    button{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--blue);color:white;font-size:16px;font-weight:700;padding:12px 16px;cursor:pointer;margin-top:10px}
+    button.secondary{background:var(--blue2);color:#173d9e}button:disabled{opacity:.5;cursor:not-allowed}
+    a{color:#194ba9;overflow-wrap:anywhere}.small{font-size:13px;color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+    .hidden{display:none!important}.step{display:flex;gap:10px;align-items:center;margin:8px 0}.badge{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue2);color:#173d9e;display:grid;place-items:center;font-weight:700}
+    footer{padding:8px 2px;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">Celo Transaction Trace</div>
+  <h1>Concordium testnet registration</h1>
+  <p class="lede">A safer replacement for the registry form: it hashes the live agent card and builds the CIS-8004 payload without random metadata.</p>
+
+  <section class="card" aria-labelledby="card-heading">
+    <h2 id="card-heading">Live card check</h2>
+    <div class="row"><span class="label">Network</span><span class="value">Concordium Testnet</span></div>
+    <div class="row"><span class="label">Agent card</span><span class="value"><a href="/concordium-agent-card.json" target="_blank" rel="noopener">Open card</a></span></div>
+    <div id="card-status" class="status">Checking the live card…</div>
+    <div id="card-hash" class="hash">Waiting for check</div>
+  </section>
+
+  <section class="card">
+    <h2>Registration details</h2>
+    <div class="row"><span class="label">Contract</span><span class="value">12802.0</span></div>
+    <div class="row"><span class="label">Entry point</span><span class="value mono">CIS-8004.register</span></div>
+    <div class="row"><span class="label">Amount</span><span class="value">0 CCD</span></div>
+    <div class="row"><span class="label">Energy cap</span><span class="value">30,000</span></div>
+    <div class="row"><span class="label">Metadata hash</span><span class="value">SHA-256 of the live card</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Connect the intended testnet account</h2>
+    <p class="small">Only the matching account is accepted; no wallet prompt opens automatically.</p>
+    <div class="row"><span class="label">Expected account</span><span class="value mono">3oVHGTC3r3yFiRprS1t6YZiMnarV96CVbGw6xDPg2FisWav27M</span></div>
+    <div id="wallet-status" class="status">Not connected</div>
+    <button id="connect-button" class="secondary" type="button">Connect Concordium Wallet</button>
+  </section>
+
+  <section class="card">
+    <h2>Review before opening the wallet</h2>
+    <p class="notice">The next button requests a wallet signature for a testnet transaction. If you approve it in the wallet, the registration will be submitted. Check the account, contract and fee in the wallet; decline if anything differs. Nothing is signed or submitted by this page until you start that request and approve it in your wallet.</p>
+    <div id="request-status" class="status">Connect the intended account and verify the live card first.</div>
+    <button id="request-button" type="button" disabled>Request wallet signature</button>
+    <div id="tx-result" class="small"></div>
+  </section>
+  <footer>This page never asks for a seed phrase, private key, passcode or email code. WalletConnect project ID is public app configuration, not a wallet secret.</footer>
+</main>
+<script type="module" src="/registration-helper.js"></script>
+</body>
+</html>

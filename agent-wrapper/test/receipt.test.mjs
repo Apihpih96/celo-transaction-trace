@@ -37,3 +37,13 @@ test("rejects non-receipt inputs", () => {
   assert.throws(() => analyzeReceipt([]), /logs array/);
   assert.throws(() => analyzeReceipt({}), /logs array/);
 });
+
+
+test("omits unsafe numeric quantity values instead of silently rounding them", () => {
+  const result = analyzeReceipt({ blockNumber: Number.MAX_SAFE_INTEGER + 1, gasUsed: 21000, logs: [] });
+  assert.equal(result.blockNumber, null);
+  assert.equal(result.gasUsed, "21000");
+  assert.deepEqual(result.precisionWarnings, [
+    "blockNumber is not a safe nonnegative integer; omitted rather than shown as exact.",
+  ]);
+});
