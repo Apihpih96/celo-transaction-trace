@@ -310,14 +310,22 @@ export function createAgentServer({ fetchImpl = fetch, x402DemoEnabled = process
         });
       }
       if (req.method === "GET" && url.pathname === "/api/concordium/testnet") {
-        return json(res, 200, await getTestnetStatus(fetchImpl));
+        try {
+          return json(res, 200, await getTestnetStatus(fetchImpl));
+        } catch {
+          return json(res, 502, { error: "Concordium Testnet status is unavailable." });
+        }
       }
       const badgeMatch = req.method === "GET" && url.pathname.match(/^\/api\/concordium\/badges\/([^/]+)$/);
       if (badgeMatch) {
         let tokenAddress;
         try { tokenAddress = decodeURIComponent(badgeMatch[1]); }
         catch { return json(res, 400, { error: "Malformed token address." }); }
-        return json(res, 200, { verification: await verifyTestnetBadge(tokenAddress, fetchImpl) });
+        try {
+          return json(res, 200, { verification: await verifyTestnetBadge(tokenAddress, fetchImpl) });
+        } catch {
+          return json(res, 502, { error: "Concordium Testnet badge check is unavailable." });
+        }
       }
       return json(res, 404, { error: "Not found." });
     } catch (error) {
